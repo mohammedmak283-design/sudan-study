@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُذاكرتي (المنهج السوداني)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #111827; }
+    header {
+      background: #0f766e; color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .points-badge {
+      background: rgba(255,255,255,0.18); padding: 6px 12px;
+      border-radius: 999px; font-weight: 700; font-size: 14px;
+    }
+    .container { max-width: 640px; margin: 16px auto; padding: 0 14px; }
+    .stage-bar {
+      background: #fff; border-radius: 12px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .stage-btn {
+      background: #d97706; color: #fff; border: none; padding: 8px 12px;
+      border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .card {
+      background: #fff; border-radius: 14px; padding: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .card-sub { color: #6b7280; font-size: 13px; margin: 6px 0 14px; }
+    .question { font-size: 18px; font-weight: 700; margin-bottom: 14px; line-height: 1.5; }
+    .option {
+      display: block; width: 100%; text-align: left; background: #f9fafb;
+      border: 1px solid #d1d5db; border-radius: 10px; padding: 12px 14px;
+      margin-bottom: 10px; font-size: 15px; cursor: pointer;
+    }
+    .option:hover { background: #eef2ff; }
+    .feedback { margin-top: 10px; font-weight: 700; min-height: 22px; }
+    .next-btn {
+      margin-top: 8px; background: #0f766e; color: #fff; border: none;
+      padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>📚 مُذاكرتي (المنهج السوداني)</div>
+    <div class="points-badge" id="pointsDisplay">🏆 0 نقطة</div>
+  </header>
+
+  <div class="container">
+    <div class="stage-bar">
+      <span id="stageDisplay">المرحلة: ثالث ثانوي</span>
+      <button class="stage-btn" id="changeStageBtn">تغيير المرحلة</button>
+    </div>
+
+    <div class="card">
+      <div>🎯 التحدي اليومي (كل إجابة صحيحة = 10 نقاط)</div>
+      <div class="card-sub">أسئلة مخصصة لمرحلتك الدراسية وتعمل بدون إنترنت.</div>
+      <div class="question" id="questionText"></div>
+      <div id="optionsBox"></div>
+      <div class="feedback" id="feedbackText"></div>
+      <button class="next-btn" id="nextBtn" style="display:none;">السؤال التالي</button>
+    </div>
+  </div>
+
+  <script>
+    const stages = ["سادس أساس", "ثالث متوسط", "ثالث ثانوي"];
+    let stageIndex = Number(localStorage.getItem("sudan_stage_idx") || 2);
+    let points = Number(localStorage.getItem("sudan_points") || 0);
+    let currentQ = 0;
+
+    const questions = [
+      {
+        q: "في الكيمياء العضوية، الصيغة العامة للألكانات هي:",
+        options: ["CnH2n", "CnH2n+2", "CnH2n-2", "CnHn"],
+        answer: 1
+      },
+      {
+        q: "الصيغة العامة للألكينات (الهيدروكربونات غير المشبعة ذات الرابطة الثنائية) هي:",
+        options: ["CnH2n
