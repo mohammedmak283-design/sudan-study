@@ -3,83 +3,382 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مُذاكرتي (المنهج السوداني)</title>
+  <title>مُذاكرتي - المنهج السوداني</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f766e" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #111827; }
+    body { margin: 0; background: #f3f4f6; color: #111827; padding-bottom: 30px; }
     header {
       background: #0f766e; color: #fff; padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
+    .app-title { font-weight: 800; font-size: 17px; }
     .points-badge {
-      background: rgba(255,255,255,0.18); padding: 6px 12px;
-      border-radius: 999px; font-weight: 700; font-size: 14px;
+      background: rgba(255,255,255,0.2); padding: 6px 12px;
+      border-radius: 999px; font-weight: 700; font-size: 13px;
     }
-    .container { max-width: 640px; margin: 16px auto; padding: 0 14px; }
+    .container { max-width: 680px; margin: 14px auto; padding: 0 14px; }
     .stage-bar {
       background: #fff; border-radius: 12px; padding: 12px 14px;
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
-    .stage-btn {
-      background: #d97706; color: #fff; border: none; padding: 8px 12px;
-      border-radius: 8px; font-weight: 600; cursor: pointer;
+    .stage-select {
+      padding: 8px 12px; border-radius: 8px; border: 1px solid #d1d5db;
+      font-weight: 700; font-size: 14px; background: #f9fafb; color: #0f766e;
     }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 12px; border: none; border-radius: 10px; font-weight: 700;
+      font-size: 15px; cursor: pointer; background: #e5e7eb; color: #374151;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: #0f766e; color: #fff; }
     .card {
       background: #fff; border-radius: 14px; padding: 18px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
-    .card-sub { color: #6b7280; font-size: 13px; margin: 6px 0 14px; }
+    .progress-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; color: #6b7280; margin-bottom: 10px; font-weight: 600;
+    }
+    .progress-bar {
+      width: 100%; height: 8px; background: #e5e7eb; border-radius: 999px;
+      overflow: hidden; margin-bottom: 16px;
+    }
+    .progress-fill {
+      height: 100%; background: #0f766e; width: 0%; transition: width 0.3s;
+    }
+    .subject-tag {
+      display: inline-block; background: #ccfbf1; color: #0f766e;
+      padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
+      margin-bottom: 8px;
+    }
     .question { font-size: 18px; font-weight: 700; margin-bottom: 14px; line-height: 1.5; }
     .option {
-      display: block; width: 100%; text-align: left; background: #f9fafb;
+      display: block; width: 100%; text-align: right; background: #f9fafb;
       border: 1px solid #d1d5db; border-radius: 10px; padding: 12px 14px;
-      margin-bottom: 10px; font-size: 15px; cursor: pointer;
+      margin-bottom: 10px; font-size: 15px; cursor: pointer; font-weight: 500;
     }
-    .option:hover { background: #eef2ff; }
-    .feedback { margin-top: 10px; font-weight: 700; min-height: 22px; }
+    .option:hover:not(:disabled) { background: #f0fdfa; border-color: #0f766e; }
+    .option.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+    .option.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .feedback { margin-top: 8px; font-weight: 700; min-height: 22px; font-size: 14px; }
     .next-btn {
-      margin-top: 8px; background: #0f766e; color: #fff; border: none;
-      padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
+      margin-top: 10px; background: #0f766e; color: #fff; border: none;
+      padding: 11px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%;
     }
+    .book-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px;
+      margin-bottom: 10px; background: #f9fafb;
+    }
+    .book-info h4 { margin: 0 0 4px; font-size: 15px; color: #111827; }
+    .book-info span { font-size: 12px; color: #6b7280; }
+    .book-btn {
+      background: #0f766e; color: #fff; text-decoration: none;
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      border: none; cursor: pointer;
+    }
+    .book-btn.soon { background: #9ca3af; cursor: default; }
   </style>
 </head>
 <body>
   <header>
-    <div>📚 مُذاكرتي (المنهج السوداني)</div>
+    <div class="app-title">📚 مُذاكرتي - المنهج السوداني</div>
     <div class="points-badge" id="pointsDisplay">🏆 0 نقطة</div>
   </header>
 
   <div class="container">
     <div class="stage-bar">
-      <span id="stageDisplay">المرحلة: ثالث ثانوي</span>
-      <button class="stage-btn" id="changeStageBtn">تغيير المرحلة</button>
+      <span style="font-weight:700; font-size:14px;">اختر الصف الدراسي:</span>
+      <select id="stageSelect" class="stage-select">
+        <option value="grade6">سادس أساس</option>
+        <option value="grade9">ثالث متوسط</option>
+        <option value="grade12" selected>ثالث ثانوي</option>
+      </select>
     </div>
 
-    <div class="card">
-      <div>🎯 التحدي اليومي (كل إجابة صحيحة = 10 نقاط)</div>
-      <div class="card-sub">أسئلة مخصصة لمرحلتك الدراسية وتعمل بدون إنترنت.</div>
-      <div class="question" id="questionText"></div>
-      <div id="optionsBox"></div>
-      <div class="feedback" id="feedbackText"></div>
-      <button class="next-btn" id="nextBtn" style="display:none;">السؤال التالي</button>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabQuiz" onclick="switchTab('quiz')">🎯 التحدي اليومي (10 أسئلة)</button>
+      <button class="tab-btn" id="tabBooks" onclick="switchTab('books')">📖 الكتب المدرسية</button>
+    </div>
+
+    <!-- قسم التحدي اليومي -->
+    <div class="card" id="quizSection">
+      <div class="progress-header">
+        <span id="qCounter">السؤال 1 من 10</span>
+        <span id="dailyDateLabel">تحدي اليوم</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div id="quizBody">
+        <span class="subject-tag" id="subjectTag">المادة</span>
+        <div class="question" id="questionText"></div>
+        <div id="optionsBox"></div>
+        <div class="feedback" id="feedbackText"></div>
+        <button class="next-btn" id="nextBtn" style="display:none;">السؤال التالي ⬅️</button>
+      </div>
+    </div>
+
+    <!-- قسم الكتب المدرسية -->
+    <div class="card" id="booksSection" style="display:none;">
+      <h3 style="margin-top:0; font-size:16px; color:#0f766e;">الكتب المقررة للمنهج السوداني</h3>
+      <p style="font-size:13px; color:#6b7280; margin-bottom:14px;">
+        اختر الكتاب للتحميل أو القراءة (تُحفظ الصفحات للعمل بدون إنترنت).
+      </p>
+      <div id="booksList"></div>
     </div>
   </div>
 
   <script>
-    const stages = ["سادس أساس", "ثالث متوسط", "ثالث ثانوي"];
-    let stageIndex = Number(localStorage.getItem("sudan_stage_idx") || 2);
-    let points = Number(localStorage.getItem("sudan_points") || 0);
-    let currentQ = 0;
+    // 1. قاعدة بيانات الكتب لكل صف
+    const booksData = {
+      grade6: [
+        { title: "التربية الإسلامية", pages: "الكتاب المقرر - سادس أساس", url: "#" },
+        { title: "اللغة العربية (القراءة والأدب)", pages: "الكتاب المقرر - سادس أساس", url: "#" },
+        { title: "اللغة الإنجليزية (Smile 6)", pages: "الكتاب المقرر - سادس أساس", url: "#" },
+        { title: "الرياضيات", pages: "الكتاب المقرر - سادس أساس", url: "#" },
+        { title: "العلوم الطبيعية", pages: "الكتاب المقرر - سادس أساس", url: "#" },
+        { title: "الجغرافيا والتاريخ", pages: "الكتاب المقرر - سادس أساس", url: "#" },
+        { title: "تكنولوجيا المعلومات والاتصالات", pages: "الكتاب المقرر - سادس أساس", url: "#" }
+      ],
+      grade9: [
+        { title: "التربية الإسلامية", pages: "الكتاب المقرر - ثالث متوسط", url: "#" },
+        { title: "اللغة العربية (المطالعة والنحو)", pages: "الكتاب المقرر - ثالث متوسط", url: "#" },
+        { title: "اللغة الإنجليزية", pages: "الكتاب المقرر - ثالث متوسط", url: "#" },
+        { title: "الرياضيات", pages: "الكتاب المقرر - ثالث متوسط", url: "#" },
+        { title: "العلوم", pages: "الكتاب المقرر - ثالث متوسط", url: "#" },
+        { title: "الجغرافيا", pages: "الكتاب المقرر - ثالث متوسط", url: "#" },
+        { title: "التاريخ", pages: "الكتاب المقرر - ثالث متوسط", url: "#" },
+        { title: "الحاسوب", pages: "الكتاب المقرر - ثالث متوسط", url: "#" }
+      ],
+      grade12: [
+        { title: "التربية الإسلامية", pages: "الشهادة السودانية - ثالث ثانوي", url: "#" },
+        { title: "اللغة العربية (البلاغة والأدب والنحو)", pages: "الشهادة السودانية - ثالث ثانوي", url: "#" },
+        { title: "اللغة الإنجليزية (SPINE 6)", pages: "الشهادة السودانية - ثالث ثانوي", url: "#" },
+        { title: "الرياضيات المتخصصة", pages: "القسم العلمي - ثالث ثانوي", url: "#" },
+        { title: "الرياضيات الأساسية", pages: "القسم الأدبي - ثالث ثانوي", url: "#" },
+        { title: "الكيمياء", pages: "القسم العلمي - ثالث ثانوي", url: "#" },
+        { title: "الفيزياء", pages: "القسم العلمي - ثالث ثانوي", url: "#" },
+        { title: "الأحياء", pages: "القسم العلمي - ثالث ثانوي", url: "#" },
+        { title: "علوم الحاسوب", pages: "الشهادة السودانية - ثالث ثانوي", url: "#" },
+        { title: "الجغرافيا والدراسات البيئية", pages: "الشهادة السودانية - ثالث ثانوي", url: "#" },
+        { title: "التاريخ", pages: "الشهادة السودانية - ثالث ثانوي", url: "#" }
+      ]
+    };
 
-    const questions = [
-      {
-        q: "في الكيمياء العضوية، الصيغة العامة للألكانات هي:",
-        options: ["CnH2n", "CnH2n+2", "CnH2n-2", "CnHn"],
-        answer: 1
-      },
-      {
-        q: "الصيغة العامة للألكينات (الهيدروكربونات غير المشبعة ذات الرابطة الثنائية) هي:",
-        options: ["CnH2n
+    // 2. بنك الأسئلة (يتم اختيار 10 أسئلة يومية مختلفة تلقائياً حسب تاريخ اليوم)
+    const questionsBank = {
+      grade6: [
+        { sub: "العلوم", q: "ما هو العضو المسؤول عن ضخ الدم إلى جميع أجزاء الجسم؟", opts: ["الرئتان", "القلب", "الكبد", "المعدة"], ans: 1 },
+        { sub: "الرياضيات", q: "ما ناتج ضرب 12 × 8؟", opts: ["84", "96", "108", "88"], ans: 1 },
+        { sub: "اللغة العربية", q: "إعراب كلمة (الطالبُ) في جملة: كتبَ الطالبُ الدرسَ:", opts: ["مفعول به", "فاعل مرفوع", "مبتدأ", "خبر"], ans: 1 },
+        { sub: "الجغرافيا", q: "أطول أنهار العالم ويمر عبر السودان هو:", opts: ["نهر عطبرة", "نهر النيل", "النهر الأزرق", "نهر القاش"], ans: 1 },
+        { sub: "التربية الإسلامية", q: "كم عدد أركان الإسلام؟", opts: ["أربعة", "خمسة", "ستة", "سبعة"], ans: 1 },
+        { sub: "اللغة الإنجليزية", q: "She ____ to school every day.", opts: ["go", "goes", "going", "gone"], ans: 1 },
+        { sub: "العلوم", q: "تتحول المادة من الحالة السائلة إلى الغازية بعملية:", opts: ["التجمد", "التبخر", "التكثف", "الانصهار"], ans: 1 },
+        { sub: "الرياضيات", q: "مجموع زوايا المثلث الداخلية يساوي:", opts: ["90 درجة", "180 درجة", "360 درجة", "270 درجة"], ans: 1 },
+        { sub: "التاريخ", q: "تقع أهرامات البجراوية التاريخية في ولاية:", opts: ["الخرطوم", "نهر النيل", "الجزيرة", "كسلا"], ans: 1 },
+        { sub: "تكنولوجيا المعلومات", q: "أي مما يلي يُعد من وحدات الإدخال في الحاسوب؟", opts: ["الشاشة", "لوحة المفاتيح", "الطابعة", "السماعات"], ans: 1 },
+        { sub: "الرياضيات", q: "العدد الأولي من بين الأعداد التالية هو:", opts: ["9", "15", "17", "21"], ans: 2 },
+        { sub: "العلوم", q: "الغاز الذي تمتصه النباتات للقيام بعملية البناء الضوئي هو:", opts: ["الأكسجين", "ثاني أكسيد الكربون", "النيتروجين", "الهيدروجين"], ans: 1 }
+      ],
+      grade9: [
+        { sub: "العلوم", q: "وحدة قياس القوة في النظام الدولي هي:", opts: ["الجول", "النيوتن", "الواط", "الباسكال"], ans: 1 },
+        { sub: "الرياضيات", q: "إذا كان 2س + 4 = 10، فإن قيمة س تساوي:", opts: ["2", "3", "4", "7"], ans: 1 },
+        { sub: "اللغة العربية", q: "من أخوات (كان) وتفيد النفي:", opts: ["أصبح", "ليس", "ظل", "صار"], ans: 1 },
+        { sub: "الجغرافيا", q: "المناخ السائد في شمال السودان هو المناخ:", opts: ["الاستوائي", "الصحراوي", "المتوسطي", "الموسمي"], ans: 1 },
+        { sub: "اللغة الإنجليزية", q: "They ____ football yesterday.", opts: ["play", "played", "plays", "playing"], ans: 1 },
+        { sub: "العلوم", q: "الرمز الكيميائي لعنصر الصوديوم هو:", opts: ["So", "Na", "S", "N"], ans: 1 },
+        { sub: "الحاسوب", q: "العقل المدبر للحاسوب الذي يعالج البيانات هو:", opts: ["القرص الصلب", "وحدة المعالجة المركزية CPU", "الذاكرة المؤقتة", "اللوحة الأم"], ans: 1 },
+        { sub: "التاريخ", q: "قامت الدولة المهدية في السودان في القرن:", opts: ["الثامن عشر", "التاسع عشر", "العشرين", "السابع عشر"], ans: 1 },
+        { sub: "الرياضيات", q: "مساحة دائرة نصف قطرها 7 سم (حيث ط = 22/7) تساوي:", opts: ["44 سم²", "154 سم²", "49 سم²", "22 سم²"], ans: 1 },
+        { sub: "التربية الإسلامية", q: "أول ما يُحاسب عليه العبد يوم القيامة من عمله:", opts: ["الصيام", "الصلاة", "الزكاة", "الحج"], ans: 1 },
+        { sub: "العلوم", q: "تنتقل الحرارة في الأجسام الصلبة بطريقة:", opts: ["التوصيل", "الحمل", "الإشعاع", "التبخر"], ans: 0 },
+        { sub: "اللغة العربية", q: "جمع كلمة (مِفتاح) هو:", opts: ["مفاتيح", "مفاتح", "فتوحات", "مفتاحات"], ans: 0 }
+      ],
+      grade12: [
+        { sub: "الكيمياء", q: "في الكيمياء العضوية، الصيغة العامة للألكانات هي:", opts: ["CnH2n", "CnH2n+2", "CnH2n-2", "CnHn"], ans: 1 },
+        { sub: "الكيمياء", q: "المجموعة الوظيفية المميزة للكحولات هي مجموعة:", opts: ["الكربونيل", "الهيدروكسيل (-OH)", "الكربوكسيل", "الأمينو"], ans: 1 },
+        { sub: "الرياضيات", q: "مشتقة الدالة د(س) = س³ بالنسبة لـ س هي:", opts: ["س²", "3س²", "3س", "س³"], ans: 1 },
+        { sub: "الفيزياء", q: "قانون أوم ينص على أن فرق الجهد الكهربائي يساوي:", opts: ["ت / م", "ت × م", "م / ت", "ت + م"], ans: 1 },
+        { sub: "اللغة الإنجليزية", q: "If I ____ enough money, I would buy a new laptop.", opts: ["have", "had", "has", "having"], ans: 1 },
+        { sub: "اللغة العربية", q: "التشبيه الذي حُذفت منه أداة التشبيه ووجه الشبه يُسمى تشبيهاً:", opts: ["مرسلاً", "بليغاً", "مجملاً", "تمثيلياً"], ans: 1 },
+        { sub: "الحاسوب", q: "البوابة المنطقية التي تعطي مخرجاً (1) فقط عندما يكون جميع المدخلات (1) هي:", opts: ["OR", "AND", "NOT", "XOR"], ans: 1 },
+        { sub: "الأحياء", q: "القاعدة النيتروجينية التي توجد في RNA ولا توجد في DNA هي:", opts: ["الأدينين", "اليوراسيل", "الجوانين", "السيتوسين"], ans: 1 },
+        { sub: "الجغرافيا", q: "من أهم مشاريع الري الزراعية الكبرى في السودان ويقع بين النيلين:", opts: ["مشروع الرهد", "مشروع الجزيرة", "مشروع السوكي", "مشروع حلفا"], ans: 1 },
+        { sub: "التربية الإسلامية", q: "حكم النون الساكنة إذا جاء بعدها حرف الباء هو:", opts: ["الإظهار", "الإقلاب", "الإدغام", "الإخفاء"], ans: 1 },
+        { sub: "الكيمياء", q: "عدد التأكسد للأكسجين في معظم مركباته يساوي:", opts: ["+2", "-2", "-1", "0"], ans: 1 },
+        { sub: "الرياضيات", q: "قيمة جا(90°) تساوي:", opts: ["0", "1", "-1", "0.5"], ans: 1 },
+        { sub: "اللغة الإنجليزية", q: "The book ____ by the student yesterday.", opts: ["read", "was read", "is reading", "reads"], ans: 1 },
+        { sub: "الفيزياء", q: "وحدة قياس المقاومة الكهربائية هي:", opts: ["الأمبير", "الأوم", "الفولت", "الكولوم"], ans: 1 }
+      ]
+    };
+
+    // الحالة المحفوظة
+    let currentStage = localStorage.getItem("sudan_stage") || "grade12";
+    let points = Number(localStorage.getItem("sudan_points") || 0);
+    let currentIndex = 0;
+    let dailyQuestions = [];
+
+    const stageSelect = document.getElementById("stageSelect");
+    const pointsDisplay = document.getElementById("pointsDisplay");
+    stageSelect.value = currentStage;
+
+    // دالة توليد رقم بذرة يومي لتغيير الأسئلة كل يوم تلقائياً
+    function getDailySeed() {
+      const d = new Date();
+      return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    }
+
+    function getTenDailyQuestions(stage) {
+      const pool = [...questionsBank[stage]];
+      let seed = getDailySeed() + stage.charCodeAt(stage.length - 1);
+      // خلط حتمي حسب اليوم
+      for (let i = pool.length - 1; i > 0; i--) {
+        seed = (seed * 9301 + 49297) % 233280;
+        const j = Math.floor((seed / 233280) * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 10);
+    }
+
+    function updatePointsUI() {
+      pointsDisplay.textContent = `🏆 ${points} نقطة`;
+      localStorage.setItem("sudan_points", String(points));
+    }
+
+    function renderBooks() {
+      const list = document.getElementById("booksList");
+      list.innerHTML = "";
+      const books = booksData[currentStage] || [];
+      books.forEach((book) => {
+        const div = document.createElement("div");
+        div.className = "book-item";
+        const isReady = book.url && book.url !== "#";
+        div.innerHTML = `
+          <div class="book-info">
+            <h4>📘 ${book.title}</h4>
+            <span>${book.pages}</span>
+          </div>
+          ${
+            isReady
+              ? `<a class="book-btn" href="${book.url}" target="_blank">تحميل PDF</a>`
+              : `<button class="book-btn soon" onclick="alert('أضف رابط PDF المباشر لهذا الكتاب في مصفوفة booksData داخل index.html')">إضافة الرابط</button>`
+          }
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function loadDailyQuiz() {
+      const todayKey = `quiz_done_${currentStage}_${getDailySeed()}`;
+      dailyQuestions = getTenDailyQuestions(currentStage);
+      currentIndex = Number(localStorage.getItem(todayKey) || 0);
+      document.getElementById("dailyDateLabel").textContent = new Date().toLocaleDateString("ar-SD");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const todayKey = `quiz_done_${currentStage}_${getDailySeed()}`;
+      const qCounter = document.getElementById("qCounter");
+      const progressFill = document.getElementById("progressFill");
+      const quizBody = document.getElementById("quizBody");
+
+      if (currentIndex >= dailyQuestions.length) {
+        qCounter.textContent = "اكتمل تحدي اليوم (10 / 10)";
+        progressFill.style.width = "100%";
+        quizBody.innerHTML = `
+          <div style="text-align:center; padding:20px 10px;">
+            <div style="font-size:42px; margin-bottom:10px;">🎉</div>
+            <h3 style="margin:0 0 8px; color:#0f766e;">أحسنت! أكملت أسئلة اليوم العشرة</h3>
+            <p style="color:#4b5563; font-size:14px; line-height:1.6;">
+              تتجدد 10 أسئلة مختلفة تلقائياً غداً. يمكنك الآن مراجعة الكتب المدرسية من التبويب المجاور.
+            </p>
+            <button class="next-btn" onclick="switchTab('books')">الانتقال إلى الكتب المدرسية 📖</button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = dailyQuestions[currentIndex];
+      qCounter.textContent = `السؤال ${currentIndex + 1} من 10`;
+      progressFill.style.width = `${(currentIndex / 10) * 100}%`;
+
+      quizBody.innerHTML = `
+        <span class="subject-tag">${item.sub}</span>
+        <div class="question">${item.q}</div>
+        <div id="optionsBox"></div>
+        <div class="feedback" id="feedbackText"></div>
+        <button class="next-btn" id="nextBtn" style="display:none;">
+          ${currentIndex === 9 ? "إنهاء تحدي اليوم 🎉" : "السؤال التالي ⬅️"}
+        </button>
+      `;
+
+      const optionsBox = document.getElementById("optionsBox");
+      const feedbackText = document.getElementById("feedbackText");
+      const nextBtn = document.getElementById("nextBtn");
+
+      item.opts.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = opt;
+        btn.onclick = () => {
+          const allBtns = optionsBox.querySelectorAll("button");
+          allBtns.forEach((b) => (b.disabled = true));
+          if (idx === item.ans) {
+            btn.classList.add("correct");
+            points += 10;
+            updatePointsUI();
+            feedbackText.style.color = "#16a34a";
+            feedbackText.textContent = "✅ إجابة صحيحة! +10 نقاط";
+          } else {
+            btn.classList.add("wrong");
+            allBtns[item.ans].classList.add("correct");
+            feedbackText.style.color = "#dc2626";
+            feedbackText.textContent = `❌ الإجابة الصحيحة: ${item.opts[item.ans]}`;
+          }
+          nextBtn.style.display = "block";
+        };
+        optionsBox.appendChild(btn);
+      });
+
+      nextBtn.onclick = () => {
+        currentIndex += 1;
+        localStorage.setItem(todayKey, String(currentIndex));
+        renderQuestion();
+      };
+    }
+
+    function switchTab(tab) {
+      const isQuiz = tab === "quiz";
+      document.getElementById("quizSection").style.display = isQuiz ? "block" : "none";
+      document.getElementById("booksSection").style.display = isQuiz ? "none" : "block";
+      document.getElementById("tabQuiz").classList.toggle("active", isQuiz);
+      document.getElementById("tabBooks").classList.toggle("active", !isQuiz);
+    }
+
+    stageSelect.onchange = (e) => {
+      currentStage = e.target.value;
+      localStorage.setItem("sudan_stage", currentStage);
+      renderBooks();
+      loadDailyQuiz();
+    };
+
+    // تشغيل مبدئي
+    updatePointsUI();
+    renderBooks();
+    loadDailyQuiz();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
