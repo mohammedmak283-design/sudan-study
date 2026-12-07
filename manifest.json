@@ -1,10 +1,12 @@
 {
   "name": "مذاكرتي - المنهج السوداني",
   "short_name": "مذاكرتي",
+  "description": "تطبيق مذاكرتي للمنهج السوداني، يساعد الطلاب على المذاكرة والامتحانات والاختبارات.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f766e",
   "theme_color": "#0f766e",
   "dir": "rtl",
-  "lang": "ar",
+  "lang": "ar"
+}
