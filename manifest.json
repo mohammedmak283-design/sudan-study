@@ -22,3 +22,15 @@
   "dir": "rtl",
   "lang": "ar"
 }
+{
+  "name": "مذاكرتي - المنهج السوداني",
+  "short_name": "مذاكرتي",
+  "description": "تطبيق تعليمي للمنهج السوداني يشمل تحدياً يومياً من 10 أسئلة والكتب المدرسية مع دعم العمل بدون إنترنت.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "dir": "rtl",
+  "lang": "ar"
+}
